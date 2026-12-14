@@ -1,0 +1,156 @@
+package sn.isep.placemarche.ui;
+
+import java.util.Scanner;
+
+import sn.isep.placemarche.dao.UtilisateurDAO;
+import sn.isep.placemarche.modele.Utilisateur;
+
+public class MenuUtilisateur {
+
+    public static void main(String[] args) {
+
+        Scanner scanner = new Scanner(System.in);
+        UtilisateurDAO dao = new UtilisateurDAO();
+
+        int choix = 0;
+
+        do {
+            System.out.println("\n================================");
+            System.out.println("          PLACE_MARCHE");
+            System.out.println("     GESTION DES UTILISATEURS");
+            System.out.println("================================");
+            System.out.println("1. Ajouter un utilisateur");
+            System.out.println("2. Afficher les utilisateurs");
+            System.out.println("3. Rechercher un utilisateur");
+            System.out.println("4. Modifier un utilisateur");
+            System.out.println("5. Supprimer un utilisateur");
+            System.out.println("6. Quitter");
+            System.out.println("================================");
+            System.out.print("Votre choix : ");
+
+            String saisie = scanner.nextLine();
+
+            try {
+                choix = Integer.parseInt(saisie);
+            } catch (NumberFormatException e) {
+                choix = 0;
+            }
+
+            switch (choix) {
+
+                case 1:
+                    ajouterUtilisateur(scanner, dao);
+                    break;
+
+                case 2:
+                    afficherUtilisateurs(dao);
+                    break;
+
+                case 3:
+                    System.out.println("Recherche bientôt disponible.");
+                    break;
+
+                case 4:
+                    System.out.println("Modification bientôt disponible.");
+                    break;
+
+                case 5:
+                    System.out.println("Suppression bientôt disponible.");
+                    break;
+
+                case 6:
+                    System.out.println("Merci d'avoir utilise PLACE_MARCHE !");
+                    break;
+
+                default:
+                    System.out.println("Choix invalide !");
+            }
+
+        } while (choix != 6);
+
+        scanner.close();
+    }
+
+    // Ajouter un utilisateur
+    private static void ajouterUtilisateur(
+            Scanner scanner, UtilisateurDAO dao) {
+
+        System.out.println("\n===== AJOUT D'UN UTILISATEUR =====");
+
+        System.out.print("Nom : ");
+        String nom = scanner.nextLine();
+
+        System.out.print("Prenom : ");
+        String prenom = scanner.nextLine();
+
+        System.out.print("Email : ");
+        String email = scanner.nextLine();
+
+        System.out.print("Mot de passe de test : ");
+        String motDePasse = scanner.nextLine();
+
+        System.out.println("\nChoisir un role :");
+        System.out.println("1. CLIENT");
+        System.out.println("2. VENDEUR");
+        System.out.println("3. ADMINISTRATEUR");
+        System.out.print("Votre choix : ");
+
+        String choixRole = scanner.nextLine();
+
+        String role;
+
+        switch (choixRole) {
+            case "1":
+                role = "CLIENT";
+                break;
+            case "2":
+                role = "VENDEUR";
+                break;
+            case "3":
+                role = "ADMINISTRATEUR";
+                break;
+            default:
+                System.out.println("Role invalide. Ajout annule.");
+                return;
+        }
+
+        if (nom.isBlank() || prenom.isBlank()
+                || email.isBlank() || motDePasse.isBlank()) {
+            System.out.println("Tous les champs sont obligatoires.");
+            return;
+        }
+
+        Utilisateur utilisateur =
+                new Utilisateur(nom, prenom, email, motDePasse);
+
+        boolean resultat = dao.ajouter(utilisateur, role);
+
+        if (resultat) {
+            System.out.println("Utilisateur ajoute avec succes !");
+        } else {
+            System.out.println("Echec de l'ajout de l'utilisateur.");
+        }
+    }
+
+    // Afficher tous les utilisateurs
+    private static void afficherUtilisateurs(UtilisateurDAO dao) {
+
+        System.out.println("\n===== LISTE DES UTILISATEURS =====");
+
+        var utilisateurs = dao.listerTous();
+
+        if (utilisateurs.isEmpty()) {
+            System.out.println("Aucun utilisateur trouve.");
+            return;
+        }
+
+        for (Utilisateur utilisateur : utilisateurs) {
+
+            System.out.println("ID : " + utilisateur.getId());
+            System.out.println("Nom : " + utilisateur.getNom());
+            System.out.println("Prenom : " + utilisateur.getPrenom());
+            System.out.println("Email : " + utilisateur.getEmail());
+            System.out.println("------------------------------");
+        }
+    }
+}
